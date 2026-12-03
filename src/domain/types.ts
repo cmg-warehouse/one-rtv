@@ -10,7 +10,16 @@ export type Hold = 'WAIT_BRAND_QTY' | 'WAIT_RTV_NOTE' | 'WAIT_MIM' | 'WAIT_PROMO
 export type EventKind = 'STEP' | 'PICKUP_FAILED' | 'SHORT_BOX' | 'FLAG_CLEARED' | 'QTY_MISMATCH'
   | 'BRAND_CONFIRMED' | 'RECOUNT_REQUESTED' | 'DOC_ADDED' | 'PROMO_CONFIRMED' | 'CANCELLED';
 /** `mim`: each box normally carries its own MIM (Shop / Temp shop). */
-export interface Box { no: string; expectedPcs: number; countedPcs?: number; mim?: string }
+export interface Box {
+  no: string; expectedPcs: number; countedPcs?: number; mim?: string;
+  /** Return-document detail per box (all optional; which ones a mode uses is in modeDef().boxCols). */
+  weightKg?: number; amount?: number; noteNo?: string; cnNo?: string; approvalNo?: string;
+}
+/** Header of the return document (เอกสารการคืน), keyed in by the origin. Fields 1–8 of the future input form. */
+export interface ReturnForm {
+  docNo?: string; returnDate?: string; origin?: 'CDS' | 'RBS'; dept?: string; counter?: string;
+  reason?: string; proNo?: string; eventName?: string; plant?: string; gi?: string; mallCode?: string; remark?: string;
+}
 export interface DocRef { type: DocType; value: string }
 export interface RtvEvent { at: string; role: Role; actor: string; kind: EventKind; step?: Step; auto?: boolean; note?: string }
 export interface Rtv {
@@ -27,6 +36,8 @@ export interface Rtv {
   promoId?: string;
   /** Destination fixed by the brand's fulfilment: SCDC first, or straight to CMG-CDS. Unset: decided by the carrier. */
   hub?: Hub;
+  /** What the origin keyed in for the return document. */
+  form?: ReturnForm;
 }
 
 export type Hub = 'SCDC' | 'CMG';
@@ -46,4 +57,6 @@ export interface PromoEvent {
   estimate: { type: TruckType; count: number };
   vehicles: Vehicle[];
   status: PromoStatus; createdAt: string; log: PromoLog[];
+  /** เลขที่ Pro of the event (Temp Shop). */
+  proNo?: string;
 }

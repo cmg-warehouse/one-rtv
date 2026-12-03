@@ -30,7 +30,7 @@ const PLANS: Plan[] = [
   {
     // The e-mail "ยืนยันรถเก็บโปร แฟชั่นไอส์แลนด์": 21 pallets, two 6-wheel trucks.
     input: {
-      get name() { return tr('Event CMG @ แฟชั่นไอส์แลนด์', 'Event CMG @ Fashion Island'); }, storeId: 'venue-01',
+      get name() { return tr('Event CMG @ แฟชั่นไอส์แลนด์', 'Event CMG @ Fashion Island'); }, storeId: 'venue-01', proNo: 'PRO-260912',
       contact: { get name() { return tr('คุณนก', 'Khun Nok'); }, phone: '081-000-1234' },
       lines: [
         { brandId: 'CW', boxes: 10, pallets: 1 }, { brandId: 'JH', boxes: 50, pallets: 2 },
@@ -50,7 +50,7 @@ const PLANS: Plan[] = [
   },
   {
     input: {
-      get name() { return tr('Mid Month Sale @ เซ็นทรัลเวิลด์', 'Mid Month Sale @ Central World'); }, storeId: 'venue-02',
+      get name() { return tr('Mid Month Sale @ เซ็นทรัลเวิลด์', 'Mid Month Sale @ Central World'); }, storeId: 'venue-02', proNo: 'PRO-261105',
       contact: { get name() { return tr('คุณแพร', 'Khun Prae'); }, phone: '081-000-5678' },
       lines: [
         { brandId: 'LA', boxes: 20, pallets: 1 }, { brandId: 'GS', boxes: 30, pallets: 2 },
@@ -66,7 +66,7 @@ const PLANS: Plan[] = [
   },
   {
     input: {
-      get name() { return tr('Year End Sale @ เซ็นทรัล เวสต์เกต', 'Year End Sale @ Central WestGate'); }, storeId: 'venue-03',
+      get name() { return tr('Year End Sale @ เซ็นทรัล เวสต์เกต', 'Year End Sale @ Central WestGate'); }, storeId: 'venue-03', proNo: 'PRO-261201',
       contact: { get name() { return tr('คุณต้น', 'Khun Ton'); }, phone: '081-000-9012' },
       lines: [{ brandId: 'E7', boxes: 25, pallets: 1 }, { brandId: 'TH', boxes: 40, pallets: 2 }],
       extras: [],

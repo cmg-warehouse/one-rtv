@@ -1,7 +1,7 @@
 import {
   allowedCarriers, BRAND_DOC_TYPES, canCancel, cnType, DOC_LABELS, hasDoc, holds, HOLD_LABELS, isClosed, nextStep, requiredDocs, stepsOf,
 } from './rules';
-import type { Box, Carrier, Channel, DocRef, DocType, EventKind, Role, Rtv, RtvEvent, SaleType } from './types';
+import type { Box, Carrier, Channel, DocRef, DocType, EventKind, ReturnForm, Role, Rtv, RtvEvent, SaleType } from './types';
 import { tr } from '../i18n';
 
 export class FlowError extends Error {
@@ -17,6 +17,18 @@ export interface NewRtvInput {
   boxPcs: number[]; docs: DocRef[];
   /** MIM per box, aligned with boxPcs; blank = not known yet. */
   boxMims?: string[];
+  /** Return-document header and per-box detail (weight, amount, RTV Note, CN, approval no.), aligned with boxPcs. */
+  form?: ReturnForm;
+  boxDetails?: BoxDetail[];
+}
+export type BoxDetail = Pick<Box, 'weightKg' | 'amount' | 'noteNo' | 'cnNo' | 'approvalNo'>;
+
+/** Trims every field and drops the blank ones; undefined when nothing is left. */
+function clean<T extends object>(o: T): T | undefined {
+  const out = Object.fromEntries(Object.entries(o)
+    .map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v])
+    .filter(([, v]) => v !== undefined && v !== '' && !(typeof v === 'number' && !Number.isFinite(v))));
+  return Object.keys(out).length ? out as T : undefined;
 }
 export type StepPayload =
   | { step: 2; carrier: Carrier; pickupDate: string; carrierRef?: string }
@@ -78,7 +90,8 @@ export function createRtv(input: NewRtvInput, seq: number, ctx: Ctx): Rtv {
   const sharedMim = input.docs.find(d => d.type === 'MIM')?.value.trim() || undefined;
   const boxes: Box[] = input.boxPcs.map((pcs, i) => {
     const mim = (input.boxMims?.[i] ?? '').trim() || sharedMim;
-    return { no: `${id}-B${String(i + 1).padStart(2, '0')}`, expectedPcs: pcs, ...(mim ? { mim } : {}) };
+    const detail = clean(input.boxDetails?.[i] ?? {});
+    return { no: `${id}-B${String(i + 1).padStart(2, '0')}`, expectedPcs: pcs, ...(mim ? { mim } : {}), ...detail };
   });
   const base: Rtv = {
     id, brandId: input.brandId, storeId: input.storeId, channel: input.channel, saleType: input.saleType,
@@ -86,6 +99,8 @@ export function createRtv(input: NewRtvInput, seq: number, ctx: Ctx): Rtv {
     step: 1, shortBoxes: 0, qtyConfirmed: false, promoConfirmed: false,
     createdAt: ctx.now, events: [ev(ctx, 'STEP', { step: 1 })],
   };
+  const form = input.form && clean(input.form);
+  if (form) base.form = form;
   if (input.channel === 'CONSIGN') {
     return next(base, { carrier: 'CG_NETWORK', step: 2 }, [
       { at: ctx.now, role: 'CS', actor: tr('ระบบ', 'System'), kind: 'STEP', step: 2, auto: true, note: tr('อัตโนมัติ: เข้ารอบรถ CG Network', 'Automatic: joined the CG Network truck round') },

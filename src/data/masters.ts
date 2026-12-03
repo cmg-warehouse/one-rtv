@@ -5,7 +5,8 @@ import { MASTER_BRANDS } from './brandMaster';
 /** `id` is the CMG brand code ("Brand In Article"). */
 export interface Brand { id: string; name: string; group: string }
 /** `venue`: an event venue for promotion pickups (งานเก็บโปร), not a store a Brand opens a normal RTV from. */
-export interface Store { id: string; readonly name: string; channel: Channel; readonly province: string; venue?: boolean }
+/** `plant`: SAP plant of an event venue (Temp Shop, 1020–1099), printed on every Temp Shop document. */
+export interface Store { id: string; readonly name: string; channel: Channel; readonly province: string; venue?: boolean; plant?: string }
 
 /** Brands the seed data uses, by index (index 0 is the brand the demo user works for). */
 const SEED_BRAND_CODES = ['LA', 'CR', 'CE', 'CS', 'GS', 'DY'];
@@ -34,10 +35,10 @@ export const STORES: Store[] = [
   { id: 'store-10', get name() { return tr('ห้างท้องถิ่นตัวอย่าง สุราษฎร์ธานี', 'Sample local mall Surat Thani'); }, channel: 'LOCAL_MALL', get province() { return tr('สุราษฎร์ธานี', 'Surat Thani'); } },
   { id: 'store-11', get name() { return tr('ห้างท้องถิ่นตัวอย่าง อุดรธานี', 'Sample local mall Udon Thani'); }, channel: 'LOCAL_MALL', get province() { return tr('อุดรธานี', 'Udon Thani'); } },
   { id: 'store-12', get name() { return tr('ห้างท้องถิ่นตัวอย่าง หาดใหญ่', 'Sample local mall Hat Yai'); }, channel: 'LOCAL_MALL', get province() { return tr('สงขลา', 'Songkhla'); } },
-  { id: 'venue-01', get name() { return tr('แฟชั่นไอส์แลนด์ (ลานจัดงาน)', 'Fashion Island (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('กรุงเทพฯ', 'Bangkok'); }, venue: true },
-  { id: 'venue-02', get name() { return tr('เซ็นทรัลเวิลด์ (ลานจัดงาน)', 'Central World (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('กรุงเทพฯ', 'Bangkok'); }, venue: true },
-  { id: 'venue-03', get name() { return tr('เซ็นทรัล เวสต์เกต (ลานจัดงาน)', 'Central Westgate (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('นนทบุรี', 'Nonthaburi'); }, venue: true },
-  { id: 'venue-04', get name() { return tr('เมกาบางนา (ลานจัดงาน)', 'Mega Bangna (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('สมุทรปราการ', 'Samut Prakan'); }, venue: true },
+  { id: 'venue-01', get name() { return tr('แฟชั่นไอส์แลนด์ (ลานจัดงาน)', 'Fashion Island (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('กรุงเทพฯ', 'Bangkok'); }, venue: true, plant: '1021' },
+  { id: 'venue-02', get name() { return tr('เซ็นทรัลเวิลด์ (ลานจัดงาน)', 'Central World (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('กรุงเทพฯ', 'Bangkok'); }, venue: true, plant: '1048' },
+  { id: 'venue-03', get name() { return tr('เซ็นทรัล เวสต์เกต (ลานจัดงาน)', 'Central Westgate (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('นนทบุรี', 'Nonthaburi'); }, venue: true, plant: '1057' },
+  { id: 'venue-04', get name() { return tr('เมกาบางนา (ลานจัดงาน)', 'Mega Bangna (event venue)'); }, channel: 'TEMP_SHOP', get province() { return tr('สมุทรปราการ', 'Samut Prakan'); }, venue: true, plant: '1063' },
 ];
 
 export const VENUES: Store[] = STORES.filter(s => s.venue);

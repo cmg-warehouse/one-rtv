@@ -28,6 +28,7 @@ export default function PromoNew() {
   const { role, actor } = useSession();
   const navigate = useNavigate();
   const [name, setName] = useState('');
+  const [proNo, setProNo] = useState('');
   const [storeId, setStoreId] = useState('');
   const [pickupAt, setPickupAt] = useState(tomorrowAt10);
   const [contact, setContact] = useState({ name: '', phone: '' });
@@ -53,7 +54,7 @@ export default function PromoNew() {
     setError(null);
     try {
       const event = await createPromo({
-        name, storeId, pickupAt: pickupAt ? new Date(pickupAt).toISOString() : '',
+        name, proNo, storeId, pickupAt: pickupAt ? new Date(pickupAt).toISOString() : '',
         contact,
         lines: rows.map(r => ({ brandId: r.brandId, boxes: num(r.boxes), pallets: num(r.pallets), hub: r.hub || undefined })),
         extras: extras.map(x => ({ label: x.label, pallets: num(x.pallets) })),
@@ -78,8 +79,11 @@ export default function PromoNew() {
           <label className="field">{tr('สถานที่เก็บ', 'Pickup venue')}
             <select value={storeId} onChange={e => setStoreId(e.target.value)}>
               <option value="">{tr('เลือกสถานที่', 'Choose venue')}</option>
-              {VENUES.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+              {VENUES.map(v => <option key={v.id} value={v.id}>{v.name}{v.plant ? ` · Plant ${v.plant}` : ''}</option>)}
             </select>
+          </label>
+          <label className="field">{tr('เลขที่ Pro (Temp Shop)', 'Pro no. (Temp Shop)')}
+            <input className="mono" value={proNo} placeholder="PRO-261105" onChange={e => setProNo(e.target.value)} />
           </label>
           <label className="field">{tr('วันและเวลาเก็บ', 'Pickup date and time')}
             <input type="datetime-local" value={pickupAt} onChange={e => setPickupAt(e.target.value)} />

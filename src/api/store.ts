@@ -4,8 +4,8 @@ import type { PromoEvent, Rtv } from '../domain/types';
 
 // v2: brand ids became CMG brand codes (Poolfleet master). v3: MIM moved from the RTV onto each box.
 // v4: promotion pickups (งานเก็บโปร) and their RTVs. Older saved data is reseeded.
-const KEY = 'one-rtv.data.v4';
-const PROMO_KEY = 'one-rtv.promo.v1';
+const KEY = 'one-rtv.data.v5';
+const PROMO_KEY = 'one-rtv.promo.v2';
 
 // Kept so the app still works for the page session when localStorage is unavailable.
 let cache: Rtv[] | null = null;

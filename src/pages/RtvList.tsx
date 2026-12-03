@@ -3,8 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { searchByAnyNumber } from '../api';
 import { BRAND_GROUPS, BRANDS, STORES } from '../data/masters';
 import { daysBetween, fmtDateTime } from '../domain/format';
-import { CHANNEL_LABELS, CN_LABELS, HOLD_LABELS, HOLDS, STEP_LABELS, STEPS, canAct, cnType, holds, isClosed, owner } from '../domain/rules';
-import type { Channel, CnType, Hold, Role, Rtv } from '../domain/types';
+import ModeTag from '../components/ModeTag';
+import { modeDef, modeOf, MODES } from '../domain/modes';
+import { CN_LABELS, HOLD_LABELS, HOLDS, STEP_LABELS, STEPS, canAct, cnType, holds, isClosed, owner } from '../domain/rules';
+import type { CnType, Hold, Role, Rtv } from '../domain/types';
 import { ROLE_LABELS, useSession } from '../state/session';
 import { useRtvList } from '../state/useRtvs';
 import { getLang, tr } from '../i18n';
@@ -13,7 +15,7 @@ type SortKey = 'id' | 'brand' | 'store' | 'channel' | 'status' | 'owner' | 'open
 interface Col { key: SortKey; label: string; num?: boolean }
 const cols = (): Col[] => [
   { key: 'id', label: tr('เลข RTV', 'RTV no.') }, { key: 'opened', label: tr('วันเปิดงาน', 'Opened') }, { key: 'brand', label: tr('แบรนด์', 'Brand') },
-  { key: 'store', label: tr('สาขา', 'Store') }, { key: 'channel', label: tr('ช่องทาง', 'Channel') }, { key: 'status', label: tr('สถานะ', 'Status') },
+  { key: 'store', label: tr('สาขา', 'Store') }, { key: 'channel', label: tr('ประเภทการคืน', 'Return type') }, { key: 'status', label: tr('สถานะ', 'Status') },
   { key: 'owner', label: tr('ค้างที่', 'With') }, { key: 'age', label: tr('อายุงาน (วัน)', 'Age (days)'), num: true },
 ];
 
@@ -31,7 +33,7 @@ function sortValue(r: Rtv, key: SortKey, now: string): string | number {
     case 'opened': return r.createdAt;
     case 'brand': return brandOf(r);
     case 'store': return storeOf(r);
-    case 'channel': return CHANNEL_LABELS[r.channel];
+    case 'channel': return modeDef(modeOf(r)).no;
     case 'status': return r.cancelled ? 11 : r.step;
     case 'owner': { const o = owner(r); return o ? ROLE_LABELS[o] : '￿'; }
     case 'age': return ageDays(r, now);
@@ -83,7 +85,7 @@ export default function RtvList() {
     if (ownerFilter && owner(r) !== ownerFilter) return false;
     // Cancelled orders keep the step they stopped at, so they are their own status, not part of that step.
     if (!matchesStatus(r, step)) return false;
-    if (channel && r.channel !== channel) return false;
+    if (channel && modeOf(r) !== channel) return false;
     if (brand && !brandOnly && r.brandId !== brand) return false;
     if (mine && !canAct(r, role, identity)) return false;
     return true;
@@ -122,7 +124,7 @@ export default function RtvList() {
                 <td className="nowrap" data-testid="opened">{fmtDateTime(r.createdAt)}</td>
                 <td>{brandOf(r)}</td>
                 <td>{storeOf(r)}</td>
-                <td>{CHANNEL_LABELS[r.channel]}</td>
+                <td><ModeTag rtv={r} /></td>
                 <td className="status-cell">{r.cancelled
                   ? <><span className="badge badge-failed">{tr('ยกเลิก', 'Cancelled')}</span> <span className="muted cancel-at">{tr(`หลังขั้น ${r.step}`, `after step ${r.step}`)}</span></>
                   : <>
@@ -179,10 +181,10 @@ export default function RtvList() {
             <option value="CANCELLED">{tr('ยกเลิก', 'Cancelled')}</option>
           </select>
         </label>
-        <label className="field">{tr('ช่องทาง', 'Channel')}
+        <label className="field">{tr('ประเภทการคืน', 'Return type')}
           <select value={channel} onChange={e => setChannel(e.target.value)}>
             <option value="">{tr('ทั้งหมด', 'All')}</option>
-            {(Object.keys(CHANNEL_LABELS) as Channel[]).map(c => <option key={c} value={c}>{CHANNEL_LABELS[c]}</option>)}
+            {MODES.map(m => <option key={m} value={m}>{modeDef(m).no}. {modeDef(m).name}</option>)}
           </select>
         </label>
         {!brandOnly && (

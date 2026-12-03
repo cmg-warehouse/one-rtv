@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { act } from '../../api';
 import IPhone, { AppBar } from '../../components/mobile/IPhone';
 import ScanCamera from '../../components/mobile/ScanCamera';
+import ModeTag from '../../components/ModeTag';
+import { modeDef, modeOf } from '../../domain/modes';
 import { matchBox, useBoxScan, useToast } from '../../components/mobile/useBoxScan';
 import { ACTORS, STORES } from '../../data/masters';
 import { locate, viaScdc } from '../../domain/geo';
@@ -25,6 +27,7 @@ function Row({ r, onOpen, tag }: { r: Rtv; onOpen(): void; tag: string }) {
     <button type="button" className="ma-card ma-job" onClick={onOpen} data-testid="m-inbound">
       <span className="ma-job-top"><strong className="mono ma-small">{r.id}</strong><span className="ma-pill is-red">{tag}</span></span>
       <span>{shortStore(r.storeId)}</span>
+      <span className="ma-mode-row"><ModeTag rtv={r} /></span>
       <span className="ma-small ma-muted">{r.boxes.length} {tr('กล่อง', 'boxes')} · {viaScdc(r) ? tr('มาจาก SCDC', 'From SCDC') : tr(`ส่งตรงโดย ${r.carrier ? CARRIER_LABELS[r.carrier] : '—'}`, `Sent direct by ${r.carrier ? CARRIER_LABELS[r.carrier] : '—'}`)}</span>
     </button>
   );
@@ -94,6 +97,18 @@ function Find({ pool, all, go, firstId }: { pool: Rtv[]; all: Rtv[]; go(s: Scree
   );
 }
 
+/** Receiving step 1 and 2 (Process RTV): which papers to check against the goods, and what to write on the pallet. */
+function ModeCheck({ rtv }: { rtv: Rtv }) {
+  const d = modeDef(modeOf(rtv));
+  return (
+    <div className="ma-mode" data-testid="m-mode">
+      <ModeTag rtv={rtv} />
+      <span><b>{tr('เช็คเอกสาร', 'Check')}</b> {[d.docs[0], d.docs[1], ...d.docs[2]].join(' · ')}</span>
+      <span><b>{tr('เขียนบนพาเลท', 'Pallet')}</b> {d.pallet} · {tr('1 แบรนด์ต่อ 1 พาเลท', 'one brand per pallet')}</span>
+    </div>
+  );
+}
+
 function Receive({ rtv, go }: { rtv: Rtv; go(s: Screen): void }) {
   const { scanned, next, onScan, toast } = useBoxScan(rtv);
   const [busy, setBusy] = useState(false);
@@ -111,6 +126,7 @@ function Receive({ rtv, go }: { rtv: Rtv; go(s: Screen): void }) {
       <AppBar title={tr('รับเข้าคลัง', 'Receive at warehouse')} dark onBack={() => go({ name: 'home' })} right={<span className="ma-count">{scanned.length}/{total}</span>} />
       <div className="ma-body ma-dark">
         <p className="ma-dark-head mono">{rtv.id}<span>{shortStore(rtv.storeId)}</span></p>
+        <ModeCheck rtv={rtv} />
         <ScanCamera kind="barcode" target={next?.no ?? null} hint={tr('แตะเพื่อสแกนป้ายกล่อง', 'Tap to scan a box label')} manualHint={tr('เช่น B01', 'e.g. B01')} onScan={onScan}>
           <div className="ma-chips">
             {rtv.boxes.map(b => <span key={b.no} className={`ma-chip${scanned.includes(b.no) ? ' is-ok' : ''}`}>{scanned.includes(b.no) ? '✓ ' : ''}{b.no.slice(-3)}</span>)}

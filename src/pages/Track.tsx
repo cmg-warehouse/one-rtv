@@ -1,12 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { searchByAnyNumber } from '../api';
+import ModeTag from '../components/ModeTag';
 import ThaiMap, { fitView, project, TruckGlyph } from '../components/ThaiMap';
 import Timeline from '../components/Timeline';
 import { BRANDS, STORES } from '../data/masters';
 import { daysBetween, fmtDate, fmtDateTime } from '../domain/format';
 import { HUBS, locate, placeAt, positionOf, route, type Place } from '../domain/geo';
-import { CARRIER_LABELS, CHANNEL_LABELS, owner } from '../domain/rules';
+import { CARRIER_LABELS, owner } from '../domain/rules';
 import { boxTrace, milestones, type BoxMark } from '../domain/track';
 import type { Rtv } from '../domain/types';
 import { ROLE_LABELS } from '../state/session';
@@ -65,7 +66,11 @@ function RouteMap({ rtv }: { rtv: Rtv }) {
   );
 }
 
-function TrackResult({ rtv }: { rtv: Rtv }) {
+/**
+ * The tracking view of one RTV. `head` goes under the status line (the portal puts its edit button there), `extra`
+ * after the progress, and `actions` replaces the links at the bottom.
+ */
+export function TrackResult({ rtv, head, extra, actions }: { rtv: Rtv; head?: ReactNode; extra?: ReactNode; actions?: ReactNode }) {
   const now = new Date().toISOString();
   const ms = milestones(rtv);
   const loc = locate(rtv, now);
@@ -86,8 +91,9 @@ function TrackResult({ rtv }: { rtv: Rtv }) {
             <span className="track-status-dot" />{loc.label}
           </p>
           <p className="muted">
-            {brand} · {storeName(rtv.storeId)} · {CHANNEL_LABELS[rtv.channel]} · {tr('ขนส่ง', 'Carrier')} {rtv.carrier ? CARRIER_LABELS[rtv.carrier] : '—'}
+            <ModeTag rtv={rtv} /> {brand} · {storeName(rtv.storeId)} · {tr('ขนส่ง', 'Carrier')} {rtv.carrier ? CARRIER_LABELS[rtv.carrier] : '—'}
           </p>
+          {head}
         </div>
         <dl className="track-facts">
           <div><dt>{tr('ความคืบหน้า', 'Progress')}</dt><dd>{doneCount}/{total}</dd></div>
@@ -111,6 +117,7 @@ function TrackResult({ rtv }: { rtv: Rtv }) {
           ))}
         </ol>
       </section>
+      {extra}
 
       <div className="track-grid">
         <section className="card">
@@ -148,10 +155,12 @@ function TrackResult({ rtv }: { rtv: Rtv }) {
         <h2>{tr('ประวัติการสแกนและสถานะ', 'Scan and status history')}</h2>
         <Timeline events={rtv.events} />
       </section>
-      <p className="secondary-row">
-        <Link className="btn" to={`/rtv/${rtv.id}`}>{tr('เปิดหน้ารายละเอียด RTV', 'Open RTV details')}</Link>
-        <Link className="btn" to={`/map?rtv=${rtv.id}`}>{tr('ดูบนแผนที่', 'View on map')}</Link>
-      </p>
+      {actions ?? (
+        <p className="secondary-row">
+          <Link className="btn" to={`/rtv/${rtv.id}`}>{tr('เปิดหน้ารายละเอียด RTV', 'Open RTV details')}</Link>
+          <Link className="btn" to={`/map?rtv=${rtv.id}`}>{tr('ดูบนแผนที่', 'View on map')}</Link>
+        </p>
+      )}
     </div>
   );
 }

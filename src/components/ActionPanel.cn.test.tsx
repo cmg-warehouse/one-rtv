@@ -85,7 +85,7 @@ test('Admin CN list groups open work under the four CN types', async () => {
 
 test('a Shop order opened without MIM waits for it at step 9, Brand adds it, then Admin CN closes', async () => {
   await resetData();
-  renderAt('/new', 'BRAND');
+  renderAt('/new?mode=SHOP', 'BRAND');
   const shop = STORES.find(s => s.channel === 'SHOP')!;
   await userEvent.selectOptions(await screen.findByLabelText('สาขา'), shop.id);
   await userEvent.type(screen.getByLabelText('กล่อง 1: จำนวนชิ้นตามเอกสาร'), '10');

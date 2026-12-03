@@ -10,6 +10,8 @@ import TopBar from './components/TopBar';
 import RtvDetail from './pages/RtvDetail';
 import NewRtv from './pages/NewRtv';
 import PickupSlip from './pages/PickupSlip';
+import ReturnDocs from './pages/ReturnDocs';
+import RtvOverview from './pages/RtvOverview';
 import RtvList from './pages/RtvList';
 import CarrierJobs from './pages/CarrierJobs';
 import Tour from './pages/Tour';
@@ -28,6 +30,13 @@ import PromoSlip from './pages/PromoSlip';
 
 /** React Router reuses a page when only `:id` changes; keying by id gives every RTV fresh form state. */
 function RtvDetailRoute() {
+  const { id = '' } = useParams();
+  const { account } = usePortal();
+  // Live preview opens an RTV as its tracking view; the demo keeps the full detail page, which its tours walk through.
+  return account ? <RtvOverview key={id} id={id} /> : <RtvDetail key={id} />;
+}
+
+function RtvEditRoute() {
   const { id = '' } = useParams();
   return <RtvDetail key={id} />;
 }
@@ -51,6 +60,8 @@ function AppRoutes() {
           <Route path="/tour" element={<Tour />} />
           <Route path="/new" element={<NewRtv />} />
           <Route path="/slip/:id" element={<PickupSlip />} />
+          <Route path="/rtv/:id/docs" element={<ReturnDocs />} />
+          <Route path="/rtv/:id/edit" element={<RtvEditRoute />} />
           <Route path="/flow" element={<FlowOverview />} />
           <Route path="/flow/detail" element={<FlowDetail />} />
           <Route path="/dashboard" element={<Dashboard />} />

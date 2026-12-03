@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { listPromos, listRtvs } from '../api';
 import { DEMO_BRAND_ID } from '../data/masters';
 import { EXC_WAIT_PROMO, EXC_WAIT_RTV_NOTE, FLOW_EXCEPTIONS } from '../data/flowCopy';
+import { modeOf } from '../domain/modes';
 import { holds, isMallGroup, nextStep } from '../domain/rules';
 import type { Role, Rtv, Step } from '../domain/types';
 import { tr } from '../i18n';
@@ -34,7 +35,7 @@ export default function FlowDetail() {
       navigate(t.to);
       return;
     }
-    if (n === 1) { setRole('BRAND'); rememberFlow({ s: scenario.key, step: n, page: 'detail' }); navigate('/new'); return; }
+    if (n === 1) { setRole('BRAND'); rememberFlow({ s: scenario.key, step: n, page: 'detail' }); navigate(`/new?mode=${modeOf({ channel: scenario.channel, saleType: 'NORMAL' })}`); return; }
     const waiting = (await listRtvs()).filter(r => nextStep(r)?.step === n);
     const score = (r: Rtv) =>
       (role === 'BRAND' && r.brandId === DEMO_BRAND_ID ? 8 : 0)

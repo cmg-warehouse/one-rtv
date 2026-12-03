@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { modeOf } from '../domain/modes';
 import { nextStep, owner, STEP_LABELS, type StepDef } from '../domain/rules';
 import { tr } from '../i18n';
 import type { PromoEvent, Role, Rtv, Step } from '../domain/types';
@@ -37,7 +38,7 @@ export function demoTarget(def: StepDef, sc: Scenario, rtvs: Rtv[], events: Prom
   if (def.mode !== 'MANUAL') return null;
   const { step, role } = def;
   if (sc.promo && step <= 5) return promoTarget(step, events);
-  if (step === 1) return { to: '/new', role, what: tr('เปิดคำสั่งคืนใหม่', 'Open a new return order') };
+  if (step === 1) return { to: `/new?mode=${modeOf({ channel: sc.channel, saleType: 'NORMAL' })}`, role, what: tr('เปิดคำสั่งคืนใหม่', 'Open a new return order') };
   if (role === 'CARRIER') return { to: '/mobile', role, what: tr('แอปมือถือขนส่ง (ซ้าย)', 'Carrier mobile app (left)') };
   if (role === 'WH') return { to: '/mobile', role, what: tr('แอปมือถือคลัง (ขวา)', 'Warehouse mobile app (right)') };
   const rtv = sampleRtv(rtvs, step, role, sc);

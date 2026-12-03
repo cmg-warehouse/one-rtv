@@ -1,4 +1,4 @@
-import { hubOf } from '../data/masters';
+import { hubOf, STORES } from '../data/masters';
 import { bi, tr } from '../i18n';
 import { FlowError, rtvId, type Ctx } from './machine';
 import type {
@@ -42,6 +42,8 @@ export interface PromoInput {
   lines: { brandId: string; boxes: number; pallets: number; hub?: Hub }[];
   extras: { label: string; pallets: number }[];
   estimate: { type: TruckType; count: number };
+  /** เลขที่ Pro of the event (Temp Shop); copied onto every brand's RTV. */
+  proNo?: string;
 }
 
 export interface PromoResult { event: PromoEvent; rtvs: Rtv[] }
@@ -103,13 +105,17 @@ export function createPromo(input: PromoInput, seq: number, firstRtvSeq: number,
 
   const id = promoId(seq, ctx.now);
   const hubs = input.lines.map(l => l.hub ?? hubOf(l.brandId));
+  const proNo = input.proNo?.trim() || undefined;
+  const plant = STORES.find(st => st.id === input.storeId)?.plant;
+  // Temp Shop return document header, the same for every brand of the event.
+  const form = { eventName: name, reason: 'EVENT_END', ...(proNo ? { proNo } : {}), ...(plant ? { plant } : {}) };
   const rtvs: Rtv[] = input.lines.map((l, i) => {
     const rid = rtvId(firstRtvSeq + i, ctx.now);
     const boxes: Box[] = Array.from({ length: l.boxes }, (_, k) => ({ no: boxNo(rid, k), expectedPcs: 0 }));
     return {
       id: rid, brandId: l.brandId, storeId: input.storeId, channel: 'TEMP_SHOP', saleType: 'PROMO',
       carrier: null, boxes, docs: [], step: 1, shortBoxes: 0, qtyConfirmed: false, promoConfirmed: false,
-      createdAt: ctx.now, promoId: id, hub: hubs[i],
+      createdAt: ctx.now, promoId: id, hub: hubs[i], form,
       events: [rtvEv(ctx, 1, tr(`งานเก็บโปร ${id}: แจ้ง ${l.boxes} กล่อง / ${l.pallets} พาเลท`, `Promo pickup ${id}: announced ${l.boxes} boxes / ${l.pallets} pallets`))],
     };
   });
@@ -118,7 +124,7 @@ export function createPromo(input: PromoInput, seq: number, firstRtvSeq: number,
     id, name, storeId: input.storeId, pickupAt: input.pickupAt,
     contact: { name: input.contact.name.trim(), phone: input.contact.phone.trim() },
     lines, extras, estimate: { ...input.estimate }, vehicles: [],
-    status: 'REQUESTED', createdAt: ctx.now,
+    status: 'REQUESTED', createdAt: ctx.now, ...(proNo ? { proNo } : {}),
     log: [log(ctx, tr(`แจ้งงานเก็บโปร ${lines.length} แบรนด์ · ประมาณรถ ${input.estimate.type} × ${input.estimate.count}`, `Announced promo pickup, ${lines.length} brands · estimated trucks ${input.estimate.type} × ${input.estimate.count}`))],
   };
   return { event, rtvs };

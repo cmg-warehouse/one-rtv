@@ -55,3 +55,21 @@ test('the sign-in card points to the demo accounts below', async () => {
   await userEvent.click(await screen.findByRole('button', { name: /ทดลองใช้: ไม่ต้องพิมพ์อะไร/ }));
   expect(screen.getByRole('button', { name: /คุณพลอย/ })).toHaveFocus();
 });
+
+test('in the live preview an RTV opens as its tracking view; editing is one step further', async () => {
+  const { listRtvs } = await import('../api');
+  const { canAct } = await import('../domain/rules');
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: /คุณพลอย/ }));
+  await screen.findByRole('navigation', { name: 'เมนูหลัก' });
+  const mine = (await listRtvs()).find(r => canAct(r, 'BRAND', { brandId: r.brandId, carrier: 'PLAZA_4W' }) && r.brandId === 'LA')!;
+  window.location.hash = `#/rtv/${mine.id}`;
+  expect(await screen.findByText('หมายเลขติดตาม')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'ความคืบหน้า' })).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('รอคุณ:');
+  expect(screen.queryByTestId('actions')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'อัปเดตสถานะ' }));
+  expect(await screen.findByTestId('actions')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: /กลับไปหน้าติดตาม/ }));
+  expect(await screen.findByText('หมายเลขติดตาม')).toBeInTheDocument();
+});

@@ -1,9 +1,10 @@
 import {
   addDoc, advance, brandConfirmQty, brandRequestRecount, cancel, clearShortFlag, confirmPromo, createRtv, failPickup,
 } from '../domain/machine';
-import type { Ctx, StepPayload } from '../domain/machine';
+import type { BoxDetail, Ctx, StepPayload } from '../domain/machine';
+import { modeOf, type ReturnMode } from '../domain/modes';
 import { holds, isMallGroup, nextStep, stepsFor } from '../domain/rules';
-import type { Carrier, Channel, DocRef, DocType, Role, Rtv, SaleType, Step } from '../domain/types';
+import type { Carrier, Channel, DocRef, DocType, ReturnForm, Role, Rtv, SaleType, Step } from '../domain/types';
 import { ACTORS, BRANDS, BRAND_ACTORS, STORES } from './masters';
 import { tr } from '../i18n';
 
@@ -145,6 +146,40 @@ function defaultCarrier(channel: Channel): Carrier {
   return 'PLAZA_4W';
 }
 
+/**
+ * What the origin keyed into the return document, shaped like the real papers of each mode. Derived from the index
+ * only (never the rng), so adding it leaves every other seeded value as it was.
+ */
+function seedForm(mode: ReturnMode, index: number, boxPcs: number[], now: string): { form: ReturnForm; boxDetails: BoxDetail[] } {
+  const no = 143500 + index * 7;
+  const amount = (pcs: number, k: number) => pcs * (690 + ((index + k) % 5) * 110);
+  const weight = (pcs: number) => Math.round(pcs * 11) / 100;
+  const form: ReturnForm = { returnDate: now.slice(0, 10), dept: String(101 + (index % 9)) };
+  let boxDetails: BoxDetail[] = boxPcs.map((pcs, k) => ({ amount: amount(pcs, k) }));
+  switch (mode) {
+    case 'CONSIGN':
+    case 'PROMO':
+      Object.assign(form, { docNo: `${2871 + index}/${no}`, origin: index % 3 === 2 ? 'RBS' : 'CDS', reason: mode === 'PROMO' ? 'AFTER_PROMO' : 'NORMAL' });
+      if (mode === 'PROMO') Object.assign(form, { proNo: `P001-26${String(300 + index)}`, eventName: 'Mid Year Sale 2026' });
+      boxDetails = boxPcs.map((pcs, k) => ({
+        amount: amount(pcs, k), weightKg: weight(pcs),
+        ...(mode === 'CONSIGN' ? { noteNo: `2671${5839 + index * 3 + k}`, cnNo: `26000${77016 + index * 3 + k}` } : {}),
+      }));
+      break;
+    case 'SHOP':
+      Object.assign(form, { reason: ['AGING', 'RECALL', 'DAMAGED', 'SLOW'][index % 4], ...(index % 3 === 0 ? {} : { gi: `49${String(10012345 + index)}` }) });
+      boxDetails = boxPcs.map((pcs, k) => ({ amount: amount(pcs, k), approvalNo: `4263774${String(440 + index * 5 + k).padStart(3, '0')}` }));
+      break;
+    case 'MALL':
+      Object.assign(form, { docNo: `058/${2852 + index}`, mallCode: `7705/${385234 + index}`, reason: index % 2 ? 'DAMAGED' : 'NOT_SELLING' });
+      break;
+    case 'TEMP':
+      Object.assign(form, { docNo: `TS-${32611152883 + index}`, proNo: `PRO-26${String(1000 + index)}`, plant: String(1020 + ((index * 7) % 80)), reason: 'EVENT_END' });
+      break;
+  }
+  return { form, boxDetails };
+}
+
 function simulate(spec: Spec, index: number, origin: number, seq: number, scale: number): { rtv: Rtv; span: number } {
   const rng = mulberry32(7001 + index * 101);
   const channel = CHANNEL_OF.get(spec.store) as Channel;
@@ -169,8 +204,10 @@ function simulate(spec: Spec, index: number, origin: number, seq: number, scale:
   if (spec.sd10) docs.push({ type: 'SD10', value: docNo('SD10', index) });
   if (mall && rtvNote === 'create') docs.push({ type: 'RTV_NOTE', value: docNo('RTV_NOTE', index) });
 
+  const sale = spec.sale ?? 'NORMAL';
+  const { form, boxDetails } = seedForm(modeOf({ channel, saleType: sale }), index, boxPcs, ctx('BRAND').now);
   let r = createRtv(
-    { brandId: BRANDS[spec.brand].id, storeId: spec.store, channel, saleType: spec.sale ?? 'NORMAL', boxPcs, docs, boxMims },
+    { brandId: BRANDS[spec.brand].id, storeId: spec.store, channel, saleType: sale, boxPcs, docs, boxMims, form, boxDetails },
     seq, ctx('BRAND'),
   );
 

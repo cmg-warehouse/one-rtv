@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { actPromo, type PromoAction } from '../api';
 import { ErrorLine } from '../components/actions/useAct';
+import ModeTag from '../components/ModeTag';
+import { STORES } from '../data/masters';
 import { fmtDateTime } from '../domain/format';
 import { HUBS } from '../domain/geo';
 import { tr } from '../i18n';
@@ -197,6 +199,9 @@ export default function PromoDetail() {
         <h1>{event.name}</h1>
         <div className="chips">
           <span className="mono chip">{event.id}</span>
+          <ModeTag mode="TEMP" />
+          {event.proNo && <span className="mono chip">Pro {event.proNo}</span>}
+          {STORES.find(s => s.id === event.storeId)?.plant && <span className="mono chip">Plant {STORES.find(s => s.id === event.storeId)?.plant}</span>}
           <span className={`badge ${STATUS_BADGE[event.status]}`}>{PROMO_STATUS_LABELS[event.status]}</span>
           {own && <span className="badge badge-assigned">{tr('ค้างที่', 'Waiting on')}: {ROLE_LABELS[own]}</span>}
         </div>
