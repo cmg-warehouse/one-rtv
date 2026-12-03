@@ -609,3 +609,13 @@ th.num .th-sort { flex-direction: row; }
 .overview-head .secondary-row { margin: 0; }
 .overview-todo { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--color-primary-soft); color: var(--color-text); }
 .overview-todo strong { color: var(--color-brand); }
+
+/* "Live system preview": a pulsing ring, a blinking live dot and a passing shine, so it begs to be clicked */
+.live-cta { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 7px; animation: live-ring 2s ease-out infinite; }
+.live-cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: live-shine 3.2s ease-in-out infinite; pointer-events: none; }
+.live-cta:hover { animation-play-state: paused; transform: translateY(-1px); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.8); animation: live-blink 1s ease-in-out infinite; flex: none; }
+@keyframes live-ring { 0% { box-shadow: 0 0 0 0 rgba(225,31,38,.55); } 70% { box-shadow: 0 0 0 10px rgba(225,31,38,0); } 100% { box-shadow: 0 0 0 0 rgba(225,31,38,0); } }
+@keyframes live-shine { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .live-cta, .live-cta::after, .live-dot { animation: none; } .live-cta::after { display: none; } }
